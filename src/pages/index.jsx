@@ -1028,7 +1028,8 @@ export default function HomePage() {
 
   return (
     <>
-      <div id="top">
+     <div className="container">
+       <div id="top">
         <button
           type="button"
           className="btn"
@@ -2116,6 +2117,7 @@ export default function HomePage() {
           </div>
         ))}
       </div>
+     </div>
     </>
   );
 }
