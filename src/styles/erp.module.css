@@ -1,0 +1,201 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f3f5f8;
+  color: #1f2937;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.topBar {
+  height: 36px;
+  background: #e9eef5;
+  border-bottom: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  gap: 8px;
+}
+
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.dbBadge {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topBtn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 3px 9px;
+  font-size: 12px;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.topBtn:hover {
+  background: #f8fafc;
+}
+
+.tabsBar {
+  height: 32px;
+  background: #dfe6f0;
+  border-bottom: 1px solid #cbd5e1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 8px;
+  gap: 4px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: #eef2f7;
+  border: 1px solid #cbd5e1;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  color: #334155;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.tabActive {
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.tabCount {
+  background: #64748b;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.tabAdd {
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: #475569;
+}
+
+.bodyArea {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 215px;
+  flex-shrink: 0;
+  background: #f8fafc;
+  border-right: 1px solid #cbd5e1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.navGroup {
+  margin-bottom: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.navGroupTitle {
+  background: #23496d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 6px 8px;
+  text-transform: uppercase;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 8px;
+  color: #1e293b;
+  text-decoration: none;
+  border-top: 1px solid #eef2f6;
+  gap: 6px;
+}
+
+.navItem:hover {
+  background: #f1f5f9;
+}
+
+.navItemActive {
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.navBadge {
+  background: #e2e8f0;
+  color: #334155;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.navBadgeActive {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.mainWorkspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #ffffff;
+}
+
+.statusBar {
+  height: 26px;
+  background: #e9eef5;
+  border-top: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 12px;
+  color: #475569;
+  gap: 12px;
+}
+
+.statusHints {
+  display: flex;
+  gap: 14px;
+  white-space: nowrap;
+}
