@@ -20,9 +20,9 @@ const THEME_KEY = 'erp-theme-v2';
 const LANG_KEY = 'erp-lang-v2';
 
 const LANGS = [
-  { code: 'ru', label: 'Русский', short: 'RU', flagSrc: '/flags/ru.png' },
-  { code: 'en', label: 'English', short: 'EN', flagSrc: '/flags/en.png' },
-  { code: 'uz', label: 'Oʻzbekcha', short: 'UZ', flagSrc: '/flags/uz.png' },
+  { code: 'ru', label: 'Русский', short: 'RU' },
+  { code: 'en', label: 'English', short: 'EN' },
+  { code: 'uz', label: 'Oʻzbekcha', short: 'UZ' },
 ];
 
 const I18N = {
@@ -108,6 +108,47 @@ const I18N = {
     postedBadge: 'Проведён',
     docsInFilter: 'Документов',
     totalByFilter: 'Итого по отбору',
+    nav: {
+      'Документы': 'Документы',
+      'Склад и остатки': 'Склад и остатки',
+      'Справочники': 'Справочники',
+    },
+    views: {
+      in: 'Поступление товаров',
+      out: 'Реализация товаров',
+      mv: 'Перемещение товаров',
+      po: 'Оприходование',
+      wo: 'Списание',
+      rc: 'Возврат от покупателя',
+      rs: 'Возврат поставщику',
+      inv: 'Инвентаризация',
+      stock: 'Остатки на складах',
+      nom: 'Номенклатура',
+      cp: 'Контрагенты',
+      wh: 'Склады',
+    },
+    cols: {
+      date: 'Дата',
+      num: 'Номер',
+      cp: 'Контрагент',
+      wh: 'Склад',
+      whTo: 'Склад получатель',
+      basis: 'Основание',
+      posCnt: 'Позиций',
+      sum: 'Сумма',
+      posted: 'Статус',
+      note: 'Примечание',
+    },
+    fields: {
+      name: 'Наименование',
+      unit: 'Ед. изм.',
+      price: 'Цена',
+      minQty: 'Мин. остаток',
+      barcode: 'Штрихкод EAN-13',
+      inn: 'ИНН',
+      phone: 'Телефон',
+      address: 'Адрес',
+    },
   },
   en: {
     brand: 'Warehouse — ERP',
@@ -191,6 +232,47 @@ const I18N = {
     postedBadge: 'Posted',
     docsInFilter: 'Documents',
     totalByFilter: 'Filtered total',
+    nav: {
+      'Документы': 'Documents',
+      'Склад и остатки': 'Warehouse & Stock',
+      'Справочники': 'Directories',
+    },
+    views: {
+      in: 'Goods Receipt',
+      out: 'Sales Shipment',
+      mv: 'Stock Transfer',
+      po: 'Inventory Surplus',
+      wo: 'Write-Off Act',
+      rc: 'Customer Return',
+      rs: 'Supplier Return',
+      inv: 'Stocktaking',
+      stock: 'Warehouse Stock',
+      nom: 'Nomenclature',
+      cp: 'Counterparties',
+      wh: 'Warehouses',
+    },
+    cols: {
+      date: 'Date',
+      num: 'Number',
+      cp: 'Counterparty',
+      wh: 'Warehouse',
+      whTo: 'To Warehouse',
+      basis: 'Basis',
+      posCnt: 'Items',
+      sum: 'Amount',
+      posted: 'Status',
+      note: 'Note',
+    },
+    fields: {
+      name: 'Name',
+      unit: 'Unit',
+      price: 'Price',
+      minQty: 'Min Qty',
+      barcode: 'Barcode EAN-13',
+      inn: 'Tax ID',
+      phone: 'Phone',
+      address: 'Address',
+    },
   },
   uz: {
     brand: 'Ombor — ERP',
@@ -274,6 +356,47 @@ const I18N = {
     postedBadge: 'Oʻtkazilgan',
     docsInFilter: 'Hujjatlar',
     totalByFilter: 'Tanlanma boʻyicha jami',
+    nav: {
+      'Документы': 'Hujjatlar',
+      'Склад и остатки': 'Ombor va qoldiqlar',
+      'Справочники': 'Maʼlumotnomalar',
+    },
+    views: {
+      in: 'Tovarlar kirim qilish',
+      out: 'Tovarlar realizatsiyasi',
+      mv: 'Tovarlar koʻchirish',
+      po: 'Kirim qilish (ortiqcha)',
+      wo: 'Hisobdan chiqarish',
+      rc: 'Xaridordan qaytish',
+      rs: 'Yetkazib beruvchiga qaytarish',
+      inv: 'Inventarizatsiya',
+      stock: 'Ombor qoldiqlari',
+      nom: 'Nomenklatura',
+      cp: 'Kontragentlar',
+      wh: 'Omborlar',
+    },
+    cols: {
+      date: 'Sana',
+      num: 'Raqam',
+      cp: 'Kontragent',
+      wh: 'Ombor',
+      whTo: 'Qabul qiluvchi ombor',
+      basis: 'Asos',
+      posCnt: 'Pozitsiyalar',
+      sum: 'Summa',
+      posted: 'Holat',
+      note: 'Izoh',
+    },
+    fields: {
+      name: 'Nomi',
+      unit: 'Oʻlchov birligi',
+      price: 'Narx',
+      minQty: 'Min. qoldiq',
+      barcode: 'Shtrix-kod EAN-13',
+      inn: 'STIR (ИНН)',
+      phone: 'Telefon',
+      address: 'Manzil',
+    },
   },
 };
 
@@ -363,7 +486,6 @@ export default function HomePage() {
   const [lang, setLang] = useState('ru');
   const [modal, setModal] = useState(null);
 
-  // Режим ТСД
   const [tsdOpen, setTsdOpen] = useState(false);
   const [tsdWh, setTsdWh] = useState(1);
   const [tsdDocType, setTsdDocType] = useState('in');
@@ -559,19 +681,33 @@ export default function HomePage() {
         vb = byId('wh', b.wh)?.name || '';
       }
       if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
-      return String(va ?? '').localeCompare(String(vb ?? ''), 'ru') * dir;
+      return String(va ?? '').localeCompare(String(vb ?? ''), lang) * dir;
     });
-  }, [S, currentView, isDocView, isRefView, pref, byId]);
+  }, [S, currentView, isDocView, isRefView, pref, byId, lang]);
 
   const selectedRow = useMemo(
     () => rows.find((r) => r.id === selectedId) || null,
     [rows, selectedId]
   );
 
-  const viewTitle = (key) => {
-    if (key === 'stock') return t.stockTitle;
-    return (DOC[key] || REF[key])?.t || key;
-  };
+  const viewTitle = useCallback(
+    (key) => {
+      if (t.views?.[key]) return t.views[key];
+      if (key === 'stock') return t.stockTitle;
+      return (DOC[key] || REF[key])?.t || key;
+    },
+    [t]
+  );
+
+  const colLabel = useCallback(
+    (col) => t.cols?.[col.id] || col.label,
+    [t]
+  );
+
+  const fieldLabel = useCallback(
+    (field, fallback) => t.fields?.[field] || fallback,
+    [t]
+  );
 
   const viewCount = (key) => {
     if (DOC[key]) return (S.docs[key] || []).length;
@@ -627,7 +763,7 @@ export default function HomePage() {
           cp: source.cp || S.cp[0]?.id || 0,
           wh: source.wh || S.wh[0]?.id || 1,
           whTo: source.whTo || S.wh[1]?.id || S.wh[0]?.id || 1,
-          basis: preset ? `${source.num} от ${dt(source.date)}` : source.basis || '',
+          basis: preset ? `${source.num} (${dt(source.date)})` : source.basis || '',
           note: source.note || '',
           posted: preset ? 0 : source.posted || 0,
           lines: (source.lines || []).map((l) => ({
@@ -793,7 +929,7 @@ export default function HomePage() {
         cp: selectedRow.cp || S.cp[0]?.id || 0,
         wh: targetView === 'mv' ? selectedRow.wh || 1 : selectedRow.whTo || selectedRow.wh || 1,
         whTo: selectedRow.wh === 1 ? 2 : 1,
-        basis: `${selectedRow.num} от ${dt(selectedRow.date)}`,
+        basis: `${selectedRow.num} (${dt(selectedRow.date)})`,
         note: '',
         posted: 0,
         lines: (selectedRow.lines || []).map((l) => ({
@@ -819,14 +955,14 @@ export default function HomePage() {
       setSelectedId(null);
       notify(`${t.deletedDoc}: ${selectedRow.num}`, 'wr', true);
     } else if (isRefView) {
-      commitState(`${t.delete} «${REF[currentView].t}»`, (prev) => ({
+      commitState(`${t.delete} «${viewTitle(currentView)}»`, (prev) => ({
         ...prev,
         [currentView]: (prev[currentView] || []).filter((r) => r.id !== selectedRow.id),
       }));
       setSelectedId(null);
       notify(t.deletedRef, 'wr', true);
     }
-  }, [selectedRow, isDocView, isRefView, currentView, commitState, setSelectedId, notify, t]);
+  }, [selectedRow, isDocView, isRefView, currentView, commitState, setSelectedId, notify, t, viewTitle]);
 
   const fillMissingBarcodes = () => {
     const missing = (S.nom || []).filter((n) => !String(n.barcode || '').trim());
@@ -845,7 +981,6 @@ export default function HomePage() {
     notify(`${t.barcodesGenerated}: ${missing.length}`, 'ok', true);
   };
 
-  // Логика ТСД
   const matchedTsdNom = useMemo(() => {
     const q = tsdQuery.trim().toLowerCase();
     if (!q) return null;
@@ -896,7 +1031,7 @@ export default function HomePage() {
       wh: Number(tsdWh) || S.wh?.[0]?.id || 1,
       whTo: S.wh?.[1]?.id || S.wh?.[0]?.id || 1,
       basis: t.tsd,
-      note: `${t.tsd}`,
+      note: t.tsd,
       posted: postNow ? 1 : 0,
       lines: tsdItems.map((row) => ({
         n: row.n,
@@ -1028,7 +1163,6 @@ export default function HomePage() {
 
   return (
     <>
-     <div className="container">
        <div id="top">
         <button
           type="button"
@@ -1128,6 +1262,7 @@ export default function HomePage() {
           </button>
         </div>
       </div>
+     <div className="container">
 
       <div id="tabs">
         {tabs.map((tab) => {
@@ -1162,7 +1297,7 @@ export default function HomePage() {
         <aside id="side" className={sideOpen ? 'open' : ''}>
           {NAV.map(([groupTitle, keys]) => (
             <div className="grp" key={groupTitle}>
-              <h4>{groupTitle}</h4>
+              <h4>{t.nav?.[groupTitle] || groupTitle}</h4>
               {keys.map((k) => {
                 const cnt = viewCount(k);
                 return (
@@ -1232,7 +1367,7 @@ export default function HomePage() {
                       {basisOptions.map(([targetKey, code]) => (
                         <div key={targetKey} onClick={() => createOnBasis(targetKey)}>
                           <span>
-                            {DOC[targetKey]?.t} ({code})
+                            {viewTitle(targetKey)} ({code})
                           </span>
                         </div>
                       ))}
@@ -1287,7 +1422,7 @@ export default function HomePage() {
                                 updatePref({ cols: nextCols.length ? nextCols : [c.id] });
                               }}
                             />
-                            <span>{c.label}</span>
+                            <span>{colLabel(c)}</span>
                           </label>
                         );
                       })}
@@ -1409,8 +1544,8 @@ export default function HomePage() {
                       <th>{t.warehouse}</th>
                       <th>{t.nomenclature}</th>
                       <th>EAN-13</th>
-                      <th>—</th>
-                      <th className="n">Min</th>
+                      <th>{t.fields.unit}</th>
+                      <th className="n">{t.fields.minQty}</th>
                       <th className="n">{t.qty}</th>
                       <th className="n">{t.sumLabel}, ₽</th>
                     </tr>
@@ -1449,7 +1584,7 @@ export default function HomePage() {
                             className={`sort ${isNum ? 'n' : ''}`}
                             onClick={() => toggleSort(c.id)}
                           >
-                            {c.label}
+                            {colLabel(c)}
                             {sortArrow(c.id)}
                           </th>
                         );
@@ -1532,7 +1667,7 @@ export default function HomePage() {
                           className={`sort ${type === 'number' ? 'n' : ''}`}
                           onClick={() => toggleSort(field)}
                         >
-                          {label}
+                          {fieldLabel(field, label)}
                           {sortArrow(field)}
                         </th>
                       ))}
@@ -1580,7 +1715,7 @@ export default function HomePage() {
                         <tr>
                           <th>#</th>
                           <th>{t.nomenclature}</th>
-                          <th>—</th>
+                          <th>{t.fields.unit}</th>
                           <th className="n">{t.qty}</th>
                           <th className="n">{t.priceRub}</th>
                           <th className="n">{t.sumLabel}, ₽</th>
@@ -1625,7 +1760,9 @@ export default function HomePage() {
         <div className="ov" onClick={() => setTsdOpen(false)}>
           <div className="dlg" onClick={(e) => e.stopPropagation()}>
             <div className="dlg-h">
-              <h2>📱 {t.brand} · {t.tsd}</h2>
+              <h2>
+                📱 {t.brand} · {t.tsd}
+              </h2>
               <button type="button" className="btn sm" onClick={() => setTsdOpen(false)}>
                 ×
               </button>
@@ -1647,7 +1784,7 @@ export default function HomePage() {
                   <select value={tsdDocType} onChange={(e) => setTsdDocType(e.target.value)}>
                     {Object.entries(DOC).map(([k, v]) => (
                       <option key={k} value={k}>
-                        {v.t}
+                        {t.views?.[k] || v.t}
                       </option>
                     ))}
                   </select>
@@ -1810,7 +1947,7 @@ export default function HomePage() {
               <h2>
                 {modal.editId
                   ? `${t.editDoc} ${modal.draft.num}`
-                  : `${t.newDoc} · ${DOC[modal.view].t}`}
+                  : `${t.newDoc} · ${viewTitle(modal.view)}`}
               </h2>
               <button type="button" className="btn sm" onClick={() => setModal(null)}>
                 ×
@@ -2067,7 +2204,7 @@ export default function HomePage() {
           <div className="dlg sm" onClick={(e) => e.stopPropagation()}>
             <div className="dlg-h">
               <h2>
-                {modal.editId ? t.editRef : `${t.newRef} · ${REF[modal.view].t}`}
+                {modal.editId ? t.editRef : `${t.newRef} · ${viewTitle(modal.view)}`}
               </h2>
               <button type="button" className="btn sm" onClick={() => setModal(null)}>
                 ×
@@ -2076,7 +2213,7 @@ export default function HomePage() {
             <div className="dlg-b">
               {REF[modal.view].f.map(([field, label, type]) => (
                 <div className="fld" key={field}>
-                  <label>{label}</label>
+                  <label>{fieldLabel(field, label)}</label>
                   <input
                     type={type === 'number' ? 'number' : 'text'}
                     value={modal.draft[field] ?? ''}
