@@ -29,7 +29,6 @@ const I18N = {
   ru: {
     brand: 'Склад — ERP',
     localDb: 'Локальная база',
-    themeAuto: 'Автотема',
     themeDark: 'Тёмная',
     themeLight: 'Светлая',
     undo: 'Отменить',
@@ -50,7 +49,7 @@ const I18N = {
     delete: 'Удалить',
     totals: 'Итоги',
     columns: 'Колонки',
-    barcodes: 'Штрихкоды EAN-13',
+    barcodes: 'Этикетки',
     tsd: 'ТСД',
     tsdHint: 'Сканируйте штрихкод или введите название...',
     tsdStock: 'остаток',
@@ -68,7 +67,7 @@ const I18N = {
     sumLabel: 'Сумма',
     recordsCount: 'Записей',
     stockCount: 'Позиций в отчёте',
-    hotkeys: 'Ins — создать · Del — удалить · Ctrl+Z — отмена',
+    hotkeys: 'Ins — создать · F2 — изменить · Del — удалить · Alt+T — ТСД · Ctrl+Z — отмена',
     undone: 'Отменено',
     saved: 'Сохранено',
     docPosted: 'Документ проведён',
@@ -78,8 +77,8 @@ const I18N = {
     deletedRef: 'Запись удалена',
     noLinesErr: 'Добавьте хотя бы одну строку товара',
     nameReqErr: 'Укажите наименование',
-    barcodesAllOk: 'У всех позиций штрихкоды уже заполнены',
-    barcodesGenerated: 'Присвоено EAN-13',
+    barcodesAllOk: 'У всех позиций этикетки уже заполнены',
+    barcodesGenerated: 'Создано этикеток',
     backupExported: 'Резервная копия скачана',
     backupLoaded: 'База успешно загружена',
     badJsonErr: 'Неверный формат файла JSON',
@@ -153,7 +152,6 @@ const I18N = {
   en: {
     brand: 'Warehouse — ERP',
     localDb: 'Local DB',
-    themeAuto: 'Auto theme',
     themeDark: 'Dark',
     themeLight: 'Light',
     undo: 'Undo',
@@ -174,7 +172,7 @@ const I18N = {
     delete: 'Delete',
     totals: 'Totals',
     columns: 'Columns',
-    barcodes: 'EAN-13 Barcodes',
+    barcodes: 'Labels',
     tsd: 'MDC',
     tsdHint: 'Scan barcode or type item name...',
     tsdStock: 'stock',
@@ -192,7 +190,7 @@ const I18N = {
     sumLabel: 'Amount',
     recordsCount: 'Records',
     stockCount: 'Stock rows',
-    hotkeys: 'Ins — create · Del — delete · Ctrl+Z — undo',
+    hotkeys: 'Ins — create · F2 — edit · Del — delete · Alt+T — MDC · Ctrl+Z — undo',
     undone: 'Undone',
     saved: 'Saved',
     docPosted: 'Document posted',
@@ -202,8 +200,8 @@ const I18N = {
     deletedRef: 'Record deleted',
     noLinesErr: 'Add at least one item row',
     nameReqErr: 'Enter a name',
-    barcodesAllOk: 'All items already have barcodes',
-    barcodesGenerated: 'Assigned EAN-13',
+    barcodesAllOk: 'All items already have labels',
+    barcodesGenerated: 'Labels generated',
     backupExported: 'Backup downloaded',
     backupLoaded: 'Database loaded',
     badJsonErr: 'Invalid JSON file format',
@@ -277,7 +275,6 @@ const I18N = {
   uz: {
     brand: 'Ombor — ERP',
     localDb: 'Mahalliy baza',
-    themeAuto: 'Avto mavzu',
     themeDark: 'Tungi',
     themeLight: 'Kunduzgi',
     undo: 'Bekor qilish',
@@ -298,7 +295,7 @@ const I18N = {
     delete: 'Oʻchirish',
     totals: 'Jami',
     columns: 'Ustunlar',
-    barcodes: 'EAN-13 shtrix-kodlar',
+    barcodes: 'Yorliqlar',
     tsd: 'TSD',
     tsdHint: 'Shtrix-kodni skanerlang yoki nomini kiriting...',
     tsdStock: 'qoldiq',
@@ -316,7 +313,7 @@ const I18N = {
     sumLabel: 'Summa',
     recordsCount: 'Yozuvlar',
     stockCount: 'Qatorlar soni',
-    hotkeys: 'Ins — yaratish · Del — oʻchirish · Ctrl+Z — bekor qilish',
+    hotkeys: 'Ins — yaratish · F2 — oʻzgartirish · Del — oʻchirish · Alt+T — TSD · Ctrl+Z — bekor qilish',
     undone: 'Bekor qilindi',
     saved: 'Saqlandi',
     docPosted: 'Hujjat oʻtkazildi',
@@ -326,8 +323,8 @@ const I18N = {
     deletedRef: 'Yozuv oʻchirildi',
     noLinesErr: 'Kamida bitta tovar qatorini qoʻshing',
     nameReqErr: 'Nomini kiriting',
-    barcodesAllOk: 'Barcha mahsulotlarda shtrix-kod mavjud',
-    barcodesGenerated: 'EAN-13 berildi',
+    barcodesAllOk: 'Barcha mahsulotlarda yorliqlar mavjud',
+    barcodesGenerated: 'Yorliqlar yaratildi',
     backupExported: 'Zaxira nusxa yuklab olindi',
     backupLoaded: 'Baza muvaffaqiyatli yuklandi',
     badJsonErr: 'JSON fayl formati notoʻgʻri',
@@ -399,6 +396,13 @@ const I18N = {
     },
   },
 };
+
+function sanitizeNumberInput(raw) {
+  if (raw === '' || raw === null || raw === undefined) return '';
+  let str = String(raw).replace(',', '.');
+  str = str.replace(/^0+(?=\d)/, '');
+  return str;
+}
 
 function LangFlag({ lang }) {
   const code = lang?.code;
@@ -482,7 +486,7 @@ export default function HomePage() {
   const [showTotals, setShowTotals] = useState(false);
   const [openMenu, setOpenMenu] = useState('');
   const [sideOpen, setSideOpen] = useState(false);
-  const [theme, setTheme] = useState('auto');
+  const [theme, setTheme] = useState('light');
   const [lang, setLang] = useState('ru');
   const [modal, setModal] = useState(null);
 
@@ -513,8 +517,17 @@ export default function HomePage() {
     } catch {}
     try {
       const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'auto') {
+      if (savedTheme === 'light' || savedTheme === 'dark') {
         setTheme(savedTheme);
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } else {
+        const prefersDark =
+          typeof window !== 'undefined' &&
+          window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const initialTheme = prefersDark ? 'dark' : 'light';
+        setTheme(initialTheme);
+        document.documentElement.setAttribute('data-theme', initialTheme);
       }
     } catch {}
     try {
@@ -541,10 +554,7 @@ export default function HomePage() {
   }, [prefs, hydrated]);
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'auto') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', theme);
-
+    document.documentElement.setAttribute('data-theme', theme);
     if (!hydrated) return;
     try {
       localStorage.setItem(THEME_KEY, theme);
@@ -699,15 +709,8 @@ export default function HomePage() {
     [t]
   );
 
-  const colLabel = useCallback(
-    (col) => t.cols?.[col.id] || col.label,
-    [t]
-  );
-
-  const fieldLabel = useCallback(
-    (field, fallback) => t.fields?.[field] || fallback,
-    [t]
-  );
+  const colLabel = useCallback((col) => t.cols?.[col.id] || col.label, [t]);
+  const fieldLabel = useCallback((field, fallback) => t.fields?.[field] || fallback, [t]);
 
   const viewCount = (key) => {
     if (DOC[key]) return (S.docs[key] || []).length;
@@ -770,7 +773,7 @@ export default function HomePage() {
             n: l.n || S.nom[0]?.id || 1,
             q: l.q ?? 1,
             fact: l.fact ?? l.q ?? 1,
-            p: l.p ?? byId('nom', l.n)?.price ?? 0,
+            p: l.p ?? byId('nom', l.n)?.price ?? '',
           })),
         }
       : {
@@ -788,7 +791,7 @@ export default function HomePage() {
               n: S.nom[0]?.id || 1,
               q: 1,
               fact: 1,
-              p: S.nom[0]?.price || 0,
+              p: S.nom[0]?.price || '',
             },
           ],
         };
@@ -802,7 +805,11 @@ export default function HomePage() {
     const src = edit && selectedRow ? selectedRow : null;
     const draft = { id: src?.id || null };
     meta.f.forEach(([key, , type]) => {
-      draft[key] = src ? src[key] : type === 'number' ? 0 : '';
+      if (src) {
+        draft[key] = src[key] ?? '';
+      } else {
+        draft[key] = type === 'number' ? '' : '';
+      }
     });
     if (!src && currentView === 'nom' && !draft.unit) draft.unit = 'шт';
     setModal({ kind: 'ref', view: currentView, editId: src?.id || null, draft });
@@ -857,6 +864,11 @@ export default function HomePage() {
         return;
       }
       const itemObj = { ...draft, id: editId || S.seq + 1 };
+      REF[view].f.forEach(([field, , type]) => {
+        if (type === 'number') {
+          itemObj[field] = Number(itemObj[field]) || 0;
+        }
+      });
       commitState(editId ? t.editRef : t.newRef, (prev) => {
         const list = prev[view] || [];
         const nextList = editId
@@ -997,7 +1009,7 @@ export default function HomePage() {
       const idx = prev.findIndex((row) => row.n === nomObj.id);
       if (idx >= 0) {
         const next = [...prev];
-        next[idx] = { ...next[idx], q: next[idx].q + addCount };
+        next[idx] = { ...next[idx], q: (Number(next[idx].q) || 0) + addCount };
         return next;
       }
       return [
@@ -1035,8 +1047,8 @@ export default function HomePage() {
       posted: postNow ? 1 : 0,
       lines: tsdItems.map((row) => ({
         n: row.n,
-        q: row.q,
-        fact: row.q,
+        q: Number(row.q) || 0,
+        fact: Number(row.q) || 0,
         p: row.p,
       })),
     };
@@ -1093,6 +1105,27 @@ export default function HomePage() {
         handleUndo();
         return;
       }
+
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        if (modal) {
+          e.preventDefault();
+          saveModal(modal.kind === 'doc');
+          return;
+        }
+        if (tsdOpen && tsdItems.length) {
+          e.preventDefault();
+          applyTsdToDoc(true);
+          return;
+        }
+      }
+
+      if (e.altKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        setTsdWh(pref.wh || S.wh?.[0]?.id || 1);
+        setTsdOpen((v) => !v);
+        return;
+      }
+
       if (modal) {
         if (e.key === 'Escape') setModal(null);
         return;
@@ -1101,6 +1134,7 @@ export default function HomePage() {
         if (e.key === 'Escape') setTsdOpen(false);
         return;
       }
+
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
 
@@ -1108,9 +1142,21 @@ export default function HomePage() {
         e.preventDefault();
         if (isDocView) openDocForm(false);
         else if (isRefView) openRefForm(false);
+      } else if ((e.key === 'F2' || e.key === 'Enter') && selectedRow) {
+        e.preventDefault();
+        if (isDocView) openDocForm(true);
+        else if (isRefView) openRefForm(true);
       } else if (e.key === 'Delete' && selectedRow) {
         e.preventDefault();
         deleteSelected();
+      } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && rows.length) {
+        e.preventDefault();
+        const curIdx = rows.findIndex((r) => r.id === selectedId);
+        const nextIdx =
+          e.key === 'ArrowDown'
+            ? Math.min(rows.length - 1, curIdx + 1)
+            : Math.max(0, curIdx <= 0 ? 0 : curIdx - 1);
+        if (rows[nextIdx]) setSelectedId(rows[nextIdx].id);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -1158,12 +1204,12 @@ export default function HomePage() {
   }, [S.nom, S.wh, stockMap, pref]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : prev === 'dark' ? 'auto' : 'light'));
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   return (
     <>
-       <div id="top">
+      <div id="top">
         <button
           type="button"
           className="btn"
@@ -1175,8 +1221,7 @@ export default function HomePage() {
         </button>
         <span className="brand">📦 {t.brand}</span>
         <span className="badge-db" id="dbStatus">
-          {t.localDb} ·{' '}
-          {theme === 'auto' ? t.themeAuto : theme === 'dark' ? t.themeDark : t.themeLight}
+          {t.localDb} · {theme === 'dark' ? t.themeDark : t.themeLight}
         </span>
         <div className="top-actions" style={{ display: 'inline-flex', alignItems: 'center' }}>
           <button
@@ -1256,13 +1301,12 @@ export default function HomePage() {
             type="button"
             className="btn sm"
             onClick={toggleTheme}
-            title={theme === 'dark' ? t.themeDark : theme === 'light' ? t.themeLight : t.themeAuto}
+            title={theme === 'dark' ? t.themeLight : t.themeDark}
           >
-            {theme === 'dark' ? '🌙' : theme === 'light' ? '☀️' : '🌓'}
+            {theme === 'dark' ? '🌙' : '☀️'}
           </button>
         </div>
       </div>
-     <div className="container">
 
       <div id="tabs">
         {tabs.map((tab) => {
@@ -1444,7 +1488,7 @@ export default function HomePage() {
                 </button>
                 {currentView === 'nom' && (
                   <button type="button" className="btn" onClick={fillMissingBarcodes}>
-                    🔢 {t.barcodes}
+                    🏷️ {t.barcodes}
                   </button>
                 )}
               </>
@@ -1815,14 +1859,15 @@ export default function HomePage() {
                       type="number"
                       min="1"
                       value={tsdQty}
-                      onChange={(e) => setTsdQty(Math.max(1, Number(e.target.value) || 1))}
+                      onChange={(e) => setTsdQty(sanitizeNumberInput(e.target.value))}
+                      onBlur={() => setTsdQty((q) => Math.max(1, Number(q) || 1))}
                     />
                     {[1, 5, 10].map((step) => (
                       <button
                         type="button"
                         key={step}
                         className="btn sm"
-                        onClick={() => setTsdQty((q) => q + step)}
+                        onClick={() => setTsdQty((q) => (Number(q) || 0) + step)}
                       >
                         +{step}
                       </button>
@@ -1890,14 +1935,21 @@ export default function HomePage() {
                             min="1"
                             value={row.q}
                             onChange={(e) => {
-                              const val = Math.max(1, Number(e.target.value) || 1);
+                              const val = sanitizeNumberInput(e.target.value);
                               setTsdItems((prev) =>
                                 prev.map((item, idx) => (idx === i ? { ...item, q: val } : item))
                               );
                             }}
+                            onBlur={() => {
+                              setTsdItems((prev) =>
+                                prev.map((item, idx) =>
+                                  idx === i ? { ...item, q: Math.max(1, Number(item.q) || 1) } : item
+                                )
+                              );
+                            }}
                           />
                         </td>
-                        <td className="n">{money(row.q * row.p)}</td>
+                        <td className="n">{money((Number(row.q) || 0) * row.p)}</td>
                         <td>
                           <button
                             type="button"
@@ -1918,7 +1970,7 @@ export default function HomePage() {
             <div className="dlg-f">
               <strong>
                 {t.total}:{' '}
-                {money(tsdItems.reduce((acc, row) => acc + row.q * row.p, 0))} ₽
+                {money(tsdItems.reduce((acc, row) => acc + (Number(row.q) || 0) * row.p, 0))} ₽
               </strong>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button type="button" className="btn" onClick={() => setTsdItems([])}>
@@ -2062,7 +2114,7 @@ export default function HomePage() {
                             n: S.nom[0]?.id || 1,
                             q: 1,
                             fact: 1,
-                            p: S.nom[0]?.price || 0,
+                            p: S.nom[0]?.price || '',
                           },
                         ],
                       },
@@ -2119,7 +2171,7 @@ export default function HomePage() {
                           className="num"
                           value={l.q}
                           onChange={(e) => {
-                            const val = Number(e.target.value) || 0;
+                            const val = sanitizeNumberInput(e.target.value);
                             setModal((m) => {
                               const nextLines = [...m.draft.lines];
                               nextLines[idx] = { ...nextLines[idx], q: val, fact: val };
@@ -2132,10 +2184,10 @@ export default function HomePage() {
                         <input
                           type="number"
                           step="0.01"
-                          className="num"
+                          className="num no-spin"
                           value={l.p}
                           onChange={(e) => {
-                            const val = Number(e.target.value) || 0;
+                            const val = sanitizeNumberInput(e.target.value);
                             setModal((m) => {
                               const nextLines = [...m.draft.lines];
                               nextLines[idx] = { ...nextLines[idx], p: val };
@@ -2216,13 +2268,17 @@ export default function HomePage() {
                   <label>{fieldLabel(field, label)}</label>
                   <input
                     type={type === 'number' ? 'number' : 'text'}
+                    className={field === 'price' ? 'no-spin' : undefined}
                     value={modal.draft[field] ?? ''}
                     onChange={(e) =>
                       setModal((m) => ({
                         ...m,
                         draft: {
                           ...m.draft,
-                          [field]: type === 'number' ? Number(e.target.value) : e.target.value,
+                          [field]:
+                            type === 'number'
+                              ? sanitizeNumberInput(e.target.value)
+                              : e.target.value,
                         },
                       }))
                     }
@@ -2254,7 +2310,6 @@ export default function HomePage() {
           </div>
         ))}
       </div>
-     </div>
     </>
   );
 }

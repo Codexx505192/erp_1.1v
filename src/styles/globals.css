@@ -5,12 +5,19 @@
 }
 
 .container{
-  width: 1200px;
+  width: 100%;
   margin: 0 auto;
-  background-color: aqua;
 }
 
+input.no-spin::-webkit-outer-spin-button,
+input.no-spin::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
+input.no-spin {
+  -moz-appearance: textfield;
+}
 
 :root {
   color-scheme: light dark;
