@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import BarcodeLabelModal, { normalizeEAN13 } from '../components/BarcodeLabelModal';
 import {
   DOC,
   DOC_COLS,
@@ -7,7 +8,6 @@ import {
   calcStock,
   docSum,
   dt,
-  generateEAN13,
   iso,
   money,
   numFmt,
@@ -39,6 +39,7 @@ const I18N = {
     restore: 'Загрузить',
     newTab: 'Новая вкладка',
     closeTab: 'Закрыть вкладку',
+    close: 'Закрыть',
     stockTitle: 'Остатки на складах',
     periodRub: 'Учётный период · RUB',
     create: 'Создать',
@@ -80,8 +81,6 @@ const I18N = {
     deletedRef: 'Запись удалена',
     noLinesErr: 'Добавьте хотя бы одну строку товара',
     nameReqErr: 'Укажите наименование',
-    barcodesAllOk: 'У всех позиций этикетки уже заполнены',
-    barcodesGenerated: 'Создано этикеток',
     backupExported: 'Резервная копия скачана',
     backupLoaded: 'База успешно загружена',
     badJsonErr: 'Неверный формат файла JSON',
@@ -111,6 +110,17 @@ const I18N = {
     docsInFilter: 'Документов',
     totalByFilter: 'Итого по отбору',
     defaultUnit: 'шт',
+    labelPrintTitle: 'Печать этикеток и ценников со штрихкодами',
+    printerFormat: 'Формат принтера / размер этикетки',
+    orgHeader: 'Заголовок / Организация на этикетке',
+    printPrice: 'Печатать цену',
+    printOrg: 'Название организации',
+    addAllItems: 'Добавить все товары',
+    labelsCount: 'Этикеток, шт',
+    addPosition: 'Добавить позицию',
+    labelPreviewTitle: 'Предпросмотр этикеток (готово к сканированию с экрана или бумаги)',
+    totalLabelsToPrint: 'Всего этикеток к печати',
+    printButton: 'Печать на принтер',
     units: {
       шт: 'шт',
       уп: 'уп',
@@ -188,6 +198,7 @@ const I18N = {
     restore: 'Load',
     newTab: 'New tab',
     closeTab: 'Close tab',
+    close: 'Close',
     stockTitle: 'Warehouse Stock',
     periodRub: 'Accounting period · RUB',
     create: 'Create',
@@ -229,8 +240,6 @@ const I18N = {
     deletedRef: 'Record deleted',
     noLinesErr: 'Add at least one item row',
     nameReqErr: 'Enter a name',
-    barcodesAllOk: 'All items already have labels',
-    barcodesGenerated: 'Labels generated',
     backupExported: 'Backup downloaded',
     backupLoaded: 'Database loaded',
     badJsonErr: 'Invalid JSON file format',
@@ -260,6 +269,17 @@ const I18N = {
     docsInFilter: 'Documents',
     totalByFilter: 'Filtered total',
     defaultUnit: 'pcs',
+    labelPrintTitle: 'Barcode Labels & Price Tags Printing',
+    printerFormat: 'Printer format / label size',
+    orgHeader: 'Header / Organization on label',
+    printPrice: 'Print price',
+    printOrg: 'Organization name',
+    addAllItems: 'Add all items',
+    labelsCount: 'Labels, pcs',
+    addPosition: 'Add item',
+    labelPreviewTitle: 'Label preview (ready to scan from screen or print)',
+    totalLabelsToPrint: 'Total labels to print',
+    printButton: 'Print to printer',
     units: {
       шт: 'pcs',
       уп: 'pack',
@@ -337,6 +357,7 @@ const I18N = {
     restore: 'Yuklash',
     newTab: 'Yangi ichki oyna',
     closeTab: 'Oynani yopish',
+    close: 'Yopish',
     stockTitle: 'Ombor qoldiqlari',
     periodRub: 'Hisob davri · RUB',
     create: 'Yaratish',
@@ -378,8 +399,6 @@ const I18N = {
     deletedRef: 'Yozuv oʻchirildi',
     noLinesErr: 'Kamida bitta tovar qatorini qoʻshing',
     nameReqErr: 'Nomini kiriting',
-    barcodesAllOk: 'Barcha mahsulotlarda yorliqlar mavjud',
-    barcodesGenerated: 'Yorliqlar yaratildi',
     backupExported: 'Zaxira nusxa yuklab olindi',
     backupLoaded: 'Baza muvaffaqiyatli yuklandi',
     badJsonErr: 'JSON fayl formati notoʻgʻri',
@@ -409,6 +428,17 @@ const I18N = {
     docsInFilter: 'Hujjatlar',
     totalByFilter: 'Tanlanma boʻyicha jami',
     defaultUnit: 'dona',
+    labelPrintTitle: 'Shtrix-kodli yorliqlar va narxnomalarni chop etish',
+    printerFormat: 'Printer formati / yorliq oʻlchami',
+    orgHeader: 'Yorliqdagi sarlavha / Tashkilot',
+    printPrice: 'Narxni chop etish',
+    printOrg: 'Tashkilot nomi',
+    addAllItems: 'Barcha mahsulotlarni qoʻshish',
+    labelsCount: 'Yorliqlar, dona',
+    addPosition: 'Pozitsiya qoʻshish',
+    labelPreviewTitle: 'Yorliqlar koʻrinishi (ekrandan yoki qogʻozdan skanerlashga tayyor)',
+    totalLabelsToPrint: 'Chop etiladigan yorliqlar soni',
+    printButton: 'Printerga chop etish',
     units: {
       шт: 'dona',
       уп: 'qadoq',
@@ -572,6 +602,7 @@ export default function HomePage() {
   const [theme, setTheme] = useState('light');
   const [lang, setLang] = useState('ru');
   const [modal, setModal] = useState(null);
+  const [labelsModalOpen, setLabelsModalOpen] = useState(false);
 
   const [tsdOpen, setTsdOpen] = useState(false);
   const [tsdWh, setTsdWh] = useState(1);
@@ -1152,28 +1183,18 @@ export default function HomePage() {
     localizeDocNum,
   ]);
 
-  const fillMissingBarcodes = () => {
-    const missing = (S.nom || []).filter((n) => !String(n.barcode || '').trim());
-    if (!missing.length) {
-      notify(t.barcodesAllOk, 'ok');
-      return;
-    }
-    commitState(`${t.barcodes} (${missing.length})`, (prev) => {
-      const copyNom = prev.nom.map((n) => ({ ...n }));
-      missing.forEach((m) => {
-        const target = copyNom.find((x) => x.id === m.id);
-        if (target) target.barcode = generateEAN13(copyNom, target.id);
-      });
-      return { ...prev, nom: copyNom };
-    });
-    notify(`${t.barcodesGenerated}: ${missing.length}`, 'ok', true);
-  };
-
   const matchedTsdNom = useMemo(() => {
     const q = tsdQuery.trim().toLowerCase();
     if (!q) return null;
+    const digitsOnly = q.replace(/\D/g, '');
     return (
-      (S.nom || []).find((n) => String(n.barcode || '').toLowerCase() === q) ||
+      (S.nom || []).find((n) => {
+        const itemCode = normalizeEAN13(n.barcode, n.id);
+        return (
+          String(n.barcode || '').trim().toLowerCase() === q ||
+          (digitsOnly.length >= 12 && itemCode === normalizeEAN13(digitsOnly, n.id))
+        );
+      }) ||
       (S.nom || []).find((n) => String(n.name || '').toLowerCase().includes(q)) ||
       null
     );
@@ -1181,6 +1202,7 @@ export default function HomePage() {
 
   const addTsdItem = (nomObj, addCount = Number(tsdQty) || 1) => {
     if (!nomObj || addCount <= 0) return;
+    const code13 = normalizeEAN13(nomObj.barcode, nomObj.id);
     setTsdItems((prev) => {
       const idx = prev.findIndex((row) => row.n === nomObj.id);
       if (idx >= 0) {
@@ -1194,7 +1216,7 @@ export default function HomePage() {
           n: nomObj.id,
           name: nomObj.name,
           unit: nomObj.unit || 'шт',
-          barcode: nomObj.barcode || '',
+          barcode: code13,
           p: Number(nomObj.price) || 0,
           q: addCount,
         },
@@ -1303,6 +1325,10 @@ export default function HomePage() {
         return;
       }
 
+      if (labelsModalOpen) {
+        if (e.key === 'Escape') setLabelsModalOpen(false);
+        return;
+      }
       if (modal) {
         if (e.key === 'Escape') setModal(null);
         return;
@@ -1724,7 +1750,11 @@ export default function HomePage() {
                   🗑 {t.delete}
                 </button>
                 {currentView === 'nom' && (
-                  <button type="button" className="btn" onClick={fillMissingBarcodes}>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setLabelsModalOpen(true)}
+                  >
                     🏷️ {t.barcodes}
                   </button>
                 )}
@@ -1839,7 +1869,7 @@ export default function HomePage() {
                         <tr key={sr.key} className={`r ${isZero ? 'zero' : ''}`}>
                           <td>{sr.whName}</td>
                           <td>{sr.item.name}</td>
-                          <td>{sr.item.barcode || '—'}</td>
+                          <td>{sr.item.barcode ? normalizeEAN13(sr.item.barcode, sr.item.id) : '—'}</td>
                           <td>{localizeUnit(sr.item.unit)}</td>
                           <td className="n">{numFmt(sr.item.minQty)}</td>
                           <td className="n">
@@ -1981,7 +2011,9 @@ export default function HomePage() {
                           let val = r[field] ?? '';
                           if (field === 'price') val = money(r[field]);
                           else if (field === 'unit') val = localizeUnit(r[field]);
-                          else if (currentView === 'wh' && field === 'name') {
+                          else if (field === 'barcode' && val) {
+                            val = normalizeEAN13(val, r.id);
+                          } else if (currentView === 'wh' && field === 'name') {
                             val = localizeWhName(r[field]);
                           } else if (currentView === 'cp' && field === 'name') {
                             val = localizeCpName(r[field]);
@@ -2058,6 +2090,15 @@ export default function HomePage() {
           </div>
         </section>
       </div>
+
+      <BarcodeLabelModal
+        open={labelsModalOpen}
+        onClose={() => setLabelsModalOpen(false)}
+        nomList={S.nom || []}
+        initialSelectedId={currentView === 'nom' ? selectedId : null}
+        localizeUnit={localizeUnit}
+        t={t}
+      />
 
       {tsdOpen && (
         <div className="ov" onClick={() => setTsdOpen(false)}>
@@ -2149,7 +2190,7 @@ export default function HomePage() {
                   <div>
                     <strong>{matchedTsdNom.name}</strong>{' '}
                     <span style={{ color: 'var(--mu)', fontSize: 12 }}>
-                      ({matchedTsdNom.barcode || t.tsdNoBarcode} · {t.tsdStock}:{' '}
+                      ({normalizeEAN13(matchedTsdNom.barcode, matchedTsdNom.id)} · {t.tsdStock}:{' '}
                       {numFmt(stockMap[`${tsdWh}_${matchedTsdNom.id}`] || 0)}{' '}
                       {localizeUnit(matchedTsdNom.unit)})
                     </span>

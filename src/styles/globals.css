@@ -46,6 +46,27 @@ input.no-spin {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printLabelsArea,
+  #printLabelsArea * {
+    visibility: visible;
+  }
+
+  #printLabelsArea {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #16191d;
