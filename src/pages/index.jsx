@@ -632,18 +632,9 @@ export default function HomePage() {
     } catch {}
     try {
       const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        setTheme(savedTheme);
-        document.documentElement.setAttribute('data-theme', savedTheme);
-      } else {
-        const prefersDark =
-          typeof window !== 'undefined' &&
-          window.matchMedia &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const initialTheme = prefersDark ? 'dark' : 'light';
-        setTheme(initialTheme);
-        document.documentElement.setAttribute('data-theme', initialTheme);
-      }
+      const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+      setTheme(initialTheme);
+      document.documentElement.setAttribute('data-theme', initialTheme);
     } catch {}
     try {
       const savedLang = localStorage.getItem(LANG_KEY);
