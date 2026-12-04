@@ -18,6 +18,7 @@ const STORAGE_KEY = 'erp-demo-v2';
 const PREFS_KEY = 'erp-prefs-v2';
 const THEME_KEY = 'erp-theme-v2';
 const LANG_KEY = 'erp-lang-v2';
+const CUSTOM_TITLES_KEY = 'erp-custom-titles-v2';
 
 const LANGS = [
   { code: 'ru', label: 'Русский', short: 'RU' },
@@ -51,6 +52,8 @@ const I18N = {
     columns: 'Колонки',
     barcodes: 'Этикетки',
     tsd: 'ТСД',
+    tsdDocType: 'Тип документа',
+    tsdSearchLabel: 'EAN-13 / Номенклатура',
     tsdHint: 'Сканируйте штрихкод или введите название...',
     tsdStock: 'остаток',
     tsdNoBarcode: 'без штрихкода',
@@ -107,6 +110,30 @@ const I18N = {
     postedBadge: 'Проведён',
     docsInFilter: 'Документов',
     totalByFilter: 'Итого по отбору',
+    defaultUnit: 'шт',
+    units: {
+      шт: 'шт',
+      уп: 'уп',
+      кг: 'кг',
+      л: 'л',
+      м: 'м',
+    },
+    whNames: {
+      'Основной склад': 'Основной склад',
+    },
+    cpNames: {
+      'ООО «Рассвет»': 'ООО «Рассвет»',
+    },
+    docPrefixes: {
+      ПН: 'ПН',
+      РН: 'РН',
+      ПМ: 'ПМ',
+      ОП: 'ОП',
+      СП: 'СП',
+      ВП: 'ВП',
+      ВС: 'ВС',
+      ИН: 'ИН',
+    },
     nav: {
       'Документы': 'Документы',
       'Склад и остатки': 'Склад и остатки',
@@ -174,6 +201,8 @@ const I18N = {
     columns: 'Columns',
     barcodes: 'Labels',
     tsd: 'MDC',
+    tsdDocType: 'Document type',
+    tsdSearchLabel: 'EAN-13 / Item',
     tsdHint: 'Scan barcode or type item name...',
     tsdStock: 'stock',
     tsdNoBarcode: 'no barcode',
@@ -230,6 +259,30 @@ const I18N = {
     postedBadge: 'Posted',
     docsInFilter: 'Documents',
     totalByFilter: 'Filtered total',
+    defaultUnit: 'pcs',
+    units: {
+      шт: 'pcs',
+      уп: 'pack',
+      кг: 'kg',
+      л: 'l',
+      м: 'm',
+    },
+    whNames: {
+      'Основной склад': 'Main Warehouse',
+    },
+    cpNames: {
+      'ООО «Рассвет»': 'Rassvet LLC',
+    },
+    docPrefixes: {
+      ПН: 'GR',
+      РН: 'SH',
+      ПМ: 'TR',
+      ОП: 'SR',
+      СП: 'WO',
+      ВП: 'CR',
+      ВС: 'SRT',
+      ИН: 'INV',
+    },
     nav: {
       'Документы': 'Documents',
       'Склад и остатки': 'Warehouse & Stock',
@@ -297,6 +350,8 @@ const I18N = {
     columns: 'Ustunlar',
     barcodes: 'Yorliqlar',
     tsd: 'TSD',
+    tsdDocType: 'Hujjat turi',
+    tsdSearchLabel: 'EAN-13 / Nomenklatura',
     tsdHint: 'Shtrix-kodni skanerlang yoki nomini kiriting...',
     tsdStock: 'qoldiq',
     tsdNoBarcode: 'shtrix-kodsiz',
@@ -353,6 +408,30 @@ const I18N = {
     postedBadge: 'Oʻtkazilgan',
     docsInFilter: 'Hujjatlar',
     totalByFilter: 'Tanlanma boʻyicha jami',
+    defaultUnit: 'dona',
+    units: {
+      шт: 'dona',
+      уп: 'qadoq',
+      кг: 'kg',
+      л: 'l',
+      м: 'm',
+    },
+    whNames: {
+      'Основной склад': 'Asosiy ombor',
+    },
+    cpNames: {
+      'ООО «Рассвет»': '«Rassvet» MChJ',
+    },
+    docPrefixes: {
+      ПН: 'TK',
+      РН: 'RL',
+      ПМ: 'KO',
+      ОП: 'KT',
+      СП: 'CH',
+      ВП: 'XK',
+      ВС: 'YK',
+      ИН: 'INV',
+    },
     nav: {
       'Документы': 'Hujjatlar',
       'Склад и остатки': 'Ombor va qoldiqlar',
@@ -481,6 +560,10 @@ export default function HomePage() {
   const [activeTabId, setActiveTabId] = useState(1);
   const [prefs, setPrefs] = useState({});
 
+  const [customTitles, setCustomTitles] = useState({});
+  const [editingTitleTarget, setEditingTitleTarget] = useState(null);
+  const [draftTitleValue, setDraftTitleValue] = useState('');
+
   const [undoStack, setUndoStack] = useState([]);
   const [toasts, setToasts] = useState([]);
   const [showTotals, setShowTotals] = useState(false);
@@ -506,6 +589,34 @@ export default function HomePage() {
     [lang]
   );
 
+  const localizeWhName = useCallback(
+    (name) => (name && t.whNames?.[name]) || name || '—',
+    [t]
+  );
+
+  const localizeCpName = useCallback(
+    (name) => (name && t.cpNames?.[name]) || name || '—',
+    [t]
+  );
+
+  const localizeUnit = useCallback(
+    (unit) => (unit && t.units?.[unit]) || unit || t.defaultUnit,
+    [t]
+  );
+
+  const localizeDocNum = useCallback(
+    (num) => {
+      if (!num) return '';
+      const str = String(num);
+      const match = str.match(/^([А-ЯA-Z]+)(-\d+)$/i);
+      if (!match) return str;
+      const prefix = match[1].toUpperCase();
+      const mapped = t.docPrefixes?.[prefix];
+      return mapped ? `${mapped}${match[2]}` : str;
+    },
+    [t]
+  );
+
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -514,6 +625,10 @@ export default function HomePage() {
     try {
       const rawPrefs = localStorage.getItem(PREFS_KEY);
       if (rawPrefs) setPrefs(JSON.parse(rawPrefs));
+    } catch {}
+    try {
+      const savedTitles = localStorage.getItem(CUSTOM_TITLES_KEY);
+      if (savedTitles) setCustomTitles(JSON.parse(savedTitles));
     } catch {}
     try {
       const savedTheme = localStorage.getItem(THEME_KEY);
@@ -554,6 +669,13 @@ export default function HomePage() {
   }, [prefs, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(CUSTOM_TITLES_KEY, JSON.stringify(customTitles));
+    } catch {}
+  }, [customTitles, hydrated]);
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     if (!hydrated) return;
     try {
@@ -562,6 +684,9 @@ export default function HomePage() {
   }, [theme, hydrated]);
 
   useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('lang', lang);
+    }
     if (!hydrated) return;
     try {
       localStorage.setItem(LANG_KEY, lang);
@@ -659,9 +784,11 @@ export default function HomePage() {
           return false;
         }
         if (q) {
+          const cpRaw = byId('cp', d.cp)?.name || '';
+          const whRaw = byId('wh', d.wh)?.name || '';
           const hay =
-            `${d.num} ${byId('cp', d.cp)?.name || ''} ${byId('wh', d.wh)?.name || ''} ` +
-            `${d.basis || ''} ${d.note || ''}`.toLowerCase();
+            `${d.num} ${localizeDocNum(d.num)} ${cpRaw} ${localizeCpName(cpRaw)} ` +
+            `${whRaw} ${localizeWhName(whRaw)} ${d.basis || ''} ${d.note || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -684,16 +811,27 @@ export default function HomePage() {
         va = a.lines?.length || 0;
         vb = b.lines?.length || 0;
       } else if (sb === 'cp') {
-        va = byId('cp', a.cp)?.name || '';
-        vb = byId('cp', b.cp)?.name || '';
+        va = localizeCpName(byId('cp', a.cp)?.name || '');
+        vb = localizeCpName(byId('cp', b.cp)?.name || '');
       } else if (sb === 'wh') {
-        va = byId('wh', a.wh)?.name || '';
-        vb = byId('wh', b.wh)?.name || '';
+        va = localizeWhName(byId('wh', a.wh)?.name || '');
+        vb = localizeWhName(byId('wh', b.wh)?.name || '');
       }
       if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
       return String(va ?? '').localeCompare(String(vb ?? ''), lang) * dir;
     });
-  }, [S, currentView, isDocView, isRefView, pref, byId, lang]);
+  }, [
+    S,
+    currentView,
+    isDocView,
+    isRefView,
+    pref,
+    byId,
+    lang,
+    localizeDocNum,
+    localizeCpName,
+    localizeWhName,
+  ]);
 
   const selectedRow = useMemo(
     () => rows.find((r) => r.id === selectedId) || null,
@@ -702,12 +840,40 @@ export default function HomePage() {
 
   const viewTitle = useCallback(
     (key) => {
+      const custom = customTitles?.[`${lang}_${key}`];
+      if (custom && String(custom).trim()) return String(custom).trim();
       if (t.views?.[key]) return t.views[key];
       if (key === 'stock') return t.stockTitle;
       return (DOC[key] || REF[key])?.t || key;
     },
-    [t]
+    [t, customTitles, lang]
   );
+
+  const startRename = (targetId, initialValue) => {
+    setEditingTitleTarget(targetId);
+    setDraftTitleValue(initialValue);
+  };
+
+  const commitRename = (key, value) => {
+    const clean = String(value || '').trim();
+    const storageKey = `${lang}_${key}`;
+    setCustomTitles((prev) => {
+      const next = { ...prev };
+      if (!clean) {
+        delete next[storageKey];
+      } else {
+        next[storageKey] = clean;
+      }
+      return next;
+    });
+    setEditingTitleTarget(null);
+    setDraftTitleValue('');
+  };
+
+  const cancelRename = () => {
+    setEditingTitleTarget(null);
+    setDraftTitleValue('');
+  };
 
   const colLabel = useCallback((col) => t.cols?.[col.id] || col.label, [t]);
   const fieldLabel = useCallback((field, fallback) => t.fields?.[field] || fallback, [t]);
@@ -766,7 +932,7 @@ export default function HomePage() {
           cp: source.cp || S.cp[0]?.id || 0,
           wh: source.wh || S.wh[0]?.id || 1,
           whTo: source.whTo || S.wh[1]?.id || S.wh[0]?.id || 1,
-          basis: preset ? `${source.num} (${dt(source.date)})` : source.basis || '',
+          basis: preset ? `${localizeDocNum(source.num)} (${dt(source.date)})` : source.basis || '',
           note: source.note || '',
           posted: preset ? 0 : source.posted || 0,
           lines: (source.lines || []).map((l) => ({
@@ -811,7 +977,7 @@ export default function HomePage() {
         draft[key] = type === 'number' ? '' : '';
       }
     });
-    if (!src && currentView === 'nom' && !draft.unit) draft.unit = 'шт';
+    if (!src && currentView === 'nom' && !draft.unit) draft.unit = t.defaultUnit;
     setModal({ kind: 'ref', view: currentView, editId: src?.id || null, draft });
   };
 
@@ -843,7 +1009,8 @@ export default function HomePage() {
         posted: postImmediately ? 1 : Number(draft.posted) || 0,
         lines: cleanLines,
       };
-      commitState(editId ? `${t.editDoc} ${docObj.num}` : `${t.newDoc} ${docObj.num}`, (prev) => {
+      const displayNum = localizeDocNum(docObj.num);
+      commitState(editId ? `${t.editDoc} ${displayNum}` : `${t.newDoc} ${displayNum}`, (prev) => {
         const list = prev.docs[view] || [];
         const nextList = editId
           ? list.map((d) => (d.id === editId ? docObj : d))
@@ -856,7 +1023,7 @@ export default function HomePage() {
       });
       setSelectedId(docObj.id);
       setModal(null);
-      notify(`${t.saved}: ${docObj.num}`, 'ok', true);
+      notify(`${t.saved}: ${displayNum}`, 'ok', true);
     } else {
       const { view, editId, draft } = modal;
       if (!String(draft.name || '').trim()) {
@@ -889,8 +1056,9 @@ export default function HomePage() {
   const togglePostDoc = (doc) => {
     if (!doc || !isDocView) return;
     const nextPosted = doc.posted ? 0 : 1;
+    const displayNum = localizeDocNum(doc.num);
     commitState(
-      `${nextPosted ? t.post : t.unpost} ${doc.num}`,
+      `${nextPosted ? t.post : t.unpost} ${displayNum}`,
       (prev) => ({
         ...prev,
         docs: {
@@ -901,7 +1069,11 @@ export default function HomePage() {
         },
       })
     );
-    notify(nextPosted ? `${t.docPosted}: ${doc.num}` : `${t.docUnposted}: ${doc.num}`, 'ok', true);
+    notify(
+      nextPosted ? `${t.docPosted}: ${displayNum}` : `${t.docUnposted}: ${displayNum}`,
+      'ok',
+      true
+    );
   };
 
   const duplicateDoc = () => {
@@ -914,13 +1086,14 @@ export default function HomePage() {
       posted: 0,
       lines: selectedRow.lines.map((l) => ({ ...l })),
     };
-    commitState(`${t.copy} ${copy.num}`, (prev) => ({
+    const displayNum = localizeDocNum(copy.num);
+    commitState(`${t.copy} ${displayNum}`, (prev) => ({
       ...prev,
       seq: prev.seq + 1,
       docs: { ...prev.docs, [currentView]: [copy, ...(prev.docs[currentView] || [])] },
     }));
     setSelectedId(copy.id);
-    notify(`${t.copied}: ${copy.num}`, 'ok', true);
+    notify(`${t.copied}: ${displayNum}`, 'ok', true);
   };
 
   const createOnBasis = (targetView) => {
@@ -941,7 +1114,7 @@ export default function HomePage() {
         cp: selectedRow.cp || S.cp[0]?.id || 0,
         wh: targetView === 'mv' ? selectedRow.wh || 1 : selectedRow.whTo || selectedRow.wh || 1,
         whTo: selectedRow.wh === 1 ? 2 : 1,
-        basis: `${selectedRow.num} (${dt(selectedRow.date)})`,
+        basis: `${localizeDocNum(selectedRow.num)} (${dt(selectedRow.date)})`,
         note: '',
         posted: 0,
         lines: (selectedRow.lines || []).map((l) => ({
@@ -957,7 +1130,8 @@ export default function HomePage() {
   const deleteSelected = useCallback(() => {
     if (!selectedRow) return;
     if (isDocView) {
-      commitState(`${t.delete} ${selectedRow.num}`, (prev) => ({
+      const displayNum = localizeDocNum(selectedRow.num);
+      commitState(`${t.delete} ${displayNum}`, (prev) => ({
         ...prev,
         docs: {
           ...prev.docs,
@@ -965,7 +1139,7 @@ export default function HomePage() {
         },
       }));
       setSelectedId(null);
-      notify(`${t.deletedDoc}: ${selectedRow.num}`, 'wr', true);
+      notify(`${t.deletedDoc}: ${displayNum}`, 'wr', true);
     } else if (isRefView) {
       commitState(`${t.delete} «${viewTitle(currentView)}»`, (prev) => ({
         ...prev,
@@ -974,7 +1148,18 @@ export default function HomePage() {
       setSelectedId(null);
       notify(t.deletedRef, 'wr', true);
     }
-  }, [selectedRow, isDocView, isRefView, currentView, commitState, setSelectedId, notify, t, viewTitle]);
+  }, [
+    selectedRow,
+    isDocView,
+    isRefView,
+    currentView,
+    commitState,
+    setSelectedId,
+    notify,
+    t,
+    viewTitle,
+    localizeDocNum,
+  ]);
 
   const fillMissingBarcodes = () => {
     const missing = (S.nom || []).filter((n) => !String(n.barcode || '').trim());
@@ -1053,7 +1238,8 @@ export default function HomePage() {
       })),
     };
 
-    commitState(`${t.tsd} · ${newDoc.num}`, (prev) => ({
+    const displayNum = localizeDocNum(newDoc.num);
+    commitState(`${t.tsd} · ${displayNum}`, (prev) => ({
       ...prev,
       seq: prev.seq + 1,
       docs: {
@@ -1066,7 +1252,7 @@ export default function HomePage() {
     setTsdOpen(false);
     goView(tsdDocType);
     setSelectedId(newDoc.id);
-    notify(`${t.saved}: ${newDoc.num}`, 'ok', true);
+    notify(`${t.saved}: ${displayNum}`, 'ok', true);
   };
 
   const exportBackup = () => {
@@ -1189,19 +1375,21 @@ export default function HomePage() {
         const qty = stockMap[`${w.id}_${item.id}`] || 0;
         if (pref.status === 'zero' && qty > 0) return;
         if (pref.status === 'low' && qty > (Number(item.minQty) || 0)) return;
-        const hay = `${item.name} ${item.barcode || ''} ${w.name}`.toLowerCase();
+        const whDisp = localizeWhName(w.name);
+        const hay = `${item.name} ${item.barcode || ''} ${w.name} ${whDisp}`.toLowerCase();
         if (q && !hay.includes(q)) return;
         list.push({
           key: `${w.id}_${item.id}`,
           item,
           wh: w,
+          whName: whDisp,
           qty,
           sum: qty * (Number(item.price) || 0),
         });
       });
     });
     return list;
-  }, [S.nom, S.wh, stockMap, pref]);
+  }, [S.nom, S.wh, stockMap, pref, localizeWhName]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -1344,12 +1532,46 @@ export default function HomePage() {
               <h4>{t.nav?.[groupTitle] || groupTitle}</h4>
               {keys.map((k) => {
                 const cnt = viewCount(k);
+                const sideTarget = `side:${k}`;
+                const isEditing = editingTitleTarget === sideTarget;
+
+                if (isEditing) {
+                  return (
+                    <input
+                      key={k}
+                      type="text"
+                      autoFocus
+                      value={draftTitleValue}
+                      onChange={(e) => setDraftTitleValue(e.target.value)}
+                      onBlur={() => commitRename(k, draftTitleValue)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          commitRename(k, draftTitleValue);
+                        } else if (e.key === 'Escape') {
+                          cancelRename();
+                        }
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '5px 8px',
+                        fontSize: 13,
+                        borderRadius: 6,
+                      }}
+                    />
+                  );
+                }
+
                 return (
                   <button
                     type="button"
                     key={k}
                     className={k === currentView ? 'on' : ''}
                     onClick={() => goView(k)}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation();
+                      startRename(sideTarget, viewTitle(k));
+                    }}
                   >
                     <span>{viewTitle(k)}</span>
                     {typeof cnt === 'number' && <span className="cnt">{cnt}</span>}
@@ -1362,7 +1584,31 @@ export default function HomePage() {
 
         <section>
           <div className="title">
-            <span id="ttl">{viewTitle(currentView)}</span>
+            {editingTitleTarget === `header:${currentView}` ? (
+              <input
+                type="text"
+                autoFocus
+                value={draftTitleValue}
+                onChange={(e) => setDraftTitleValue(e.target.value)}
+                onBlur={() => commitRename(currentView, draftTitleValue)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commitRename(currentView, draftTitleValue);
+                  } else if (e.key === 'Escape') {
+                    cancelRename();
+                  }
+                }}
+                style={{ fontSize: 16, fontWeight: 600, padding: '3px 8px', borderRadius: 6 }}
+              />
+            ) : (
+              <span
+                id="ttl"
+                onDoubleClick={() => startRename(`header:${currentView}`, viewTitle(currentView))}
+              >
+                {viewTitle(currentView)}
+              </span>
+            )}
             <small id="sub">{isDocView ? t.periodRub : ''}</small>
           </div>
 
@@ -1539,7 +1785,7 @@ export default function HomePage() {
                   <option value={0}>{t.allWh}</option>
                   {(S.wh || []).map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.name}
+                      {localizeWhName(w.name)}
                     </option>
                   ))}
                 </select>
@@ -1571,7 +1817,7 @@ export default function HomePage() {
                   <option value={0}>{t.allWh}</option>
                   {(S.wh || []).map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.name}
+                      {localizeWhName(w.name)}
                     </option>
                   ))}
                 </select>
@@ -1587,7 +1833,7 @@ export default function HomePage() {
                     <tr>
                       <th>{t.warehouse}</th>
                       <th>{t.nomenclature}</th>
-                      <th>EAN-13</th>
+                      <th>{t.fields.barcode}</th>
                       <th>{t.fields.unit}</th>
                       <th className="n">{t.fields.minQty}</th>
                       <th className="n">{t.qty}</th>
@@ -1600,10 +1846,10 @@ export default function HomePage() {
                       const isLow = !isZero && sr.qty <= (Number(sr.item.minQty) || 0);
                       return (
                         <tr key={sr.key} className={`r ${isZero ? 'zero' : ''}`}>
-                          <td>{sr.wh.name}</td>
+                          <td>{sr.whName}</td>
                           <td>{sr.item.name}</td>
                           <td>{sr.item.barcode || '—'}</td>
-                          <td>{sr.item.unit}</td>
+                          <td>{localizeUnit(sr.item.unit)}</td>
                           <td className="n">{numFmt(sr.item.minQty)}</td>
                           <td className="n">
                             <span className={`pill ${isZero ? 'wr' : isLow ? 'warn' : 'ok'}`}>
@@ -1650,15 +1896,27 @@ export default function HomePage() {
                         >
                           {DOC_COLS.filter((c) => pref.cols.includes(c.id)).map((c) => {
                             if (c.id === 'date') return <td key={c.id}>{dt(d.date)}</td>;
-                            if (c.id === 'num') return <td key={c.id}>{d.num}</td>;
+                            if (c.id === 'num') return <td key={c.id}>{localizeDocNum(d.num)}</td>;
                             if (c.id === 'cp') {
-                              return <td key={c.id}>{byId('cp', d.cp)?.name || '—'}</td>;
+                              return (
+                                <td key={c.id}>
+                                  {localizeCpName(byId('cp', d.cp)?.name || '')}
+                                </td>
+                              );
                             }
                             if (c.id === 'wh') {
-                              return <td key={c.id}>{byId('wh', d.wh)?.name || '—'}</td>;
+                              return (
+                                <td key={c.id}>
+                                  {localizeWhName(byId('wh', d.wh)?.name || '')}
+                                </td>
+                              );
                             }
                             if (c.id === 'whTo') {
-                              return <td key={c.id}>{byId('wh', d.whTo)?.name || '—'}</td>;
+                              return (
+                                <td key={c.id}>
+                                  {localizeWhName(byId('wh', d.whTo)?.name || '')}
+                                </td>
+                              );
                             }
                             if (c.id === 'basis') return <td key={c.id}>{d.basis || ''}</td>;
                             if (c.id === 'posCnt') {
@@ -1728,11 +1986,21 @@ export default function HomePage() {
                           openRefForm(true);
                         }}
                       >
-                        {REF[currentView].f.map(([field, , type]) => (
-                          <td key={field} className={type === 'number' ? 'n' : ''}>
-                            {field === 'price' ? money(r[field]) : r[field] ?? ''}
-                          </td>
-                        ))}
+                        {REF[currentView].f.map(([field, , type]) => {
+                          let val = r[field] ?? '';
+                          if (field === 'price') val = money(r[field]);
+                          else if (field === 'unit') val = localizeUnit(r[field]);
+                          else if (currentView === 'wh' && field === 'name') {
+                            val = localizeWhName(r[field]);
+                          } else if (currentView === 'cp' && field === 'name') {
+                            val = localizeCpName(r[field]);
+                          }
+                          return (
+                            <td key={field} className={type === 'number' ? 'n' : ''}>
+                              {val}
+                            </td>
+                          );
+                        })}
                       </tr>
                     ))}
                   </tbody>
@@ -1744,7 +2012,7 @@ export default function HomePage() {
               <div className="lines" id="ln">
                 <div className="lh">
                   <span>
-                    {t.specTitle} {selectedRow ? `— ${selectedRow.num}` : ''}
+                    {t.specTitle} {selectedRow ? `— ${localizeDocNum(selectedRow.num)}` : ''}
                   </span>
                   <span>
                     {selectedRow ? `${t.sumLabel}: ${money(docSum(selectedRow))} ₽` : ''}
@@ -1774,7 +2042,7 @@ export default function HomePage() {
                             <tr key={idx}>
                               <td>{idx + 1}</td>
                               <td>{item?.name || `#${l.n}`}</td>
-                              <td>{item?.unit || 'шт'}</td>
+                              <td>{localizeUnit(item?.unit)}</td>
                               <td className="n">{numFmt(qty)}</td>
                               <td className="n">{money(price)}</td>
                               <td className="n">{money(qty * price)}</td>
@@ -1818,17 +2086,17 @@ export default function HomePage() {
                   <select value={tsdWh} onChange={(e) => setTsdWh(Number(e.target.value))}>
                     {(S.wh || []).map((w) => (
                       <option key={w.id} value={w.id}>
-                        {w.name}
+                        {localizeWhName(w.name)}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div className="fld">
-                  <label>{t.newDoc}</label>
+                  <label>{t.tsdDocType}</label>
                   <select value={tsdDocType} onChange={(e) => setTsdDocType(e.target.value)}>
                     {Object.entries(DOC).map(([k, v]) => (
                       <option key={k} value={k}>
-                        {t.views?.[k] || v.t}
+                        {viewTitle(k) || v.t}
                       </option>
                     ))}
                   </select>
@@ -1837,7 +2105,7 @@ export default function HomePage() {
 
               <div className="grid3">
                 <div className="fld" style={{ gridColumn: 'span 2' }}>
-                  <label>EAN-13 / {t.nomenclature}</label>
+                  <label>{t.tsdSearchLabel}</label>
                   <input
                     type="text"
                     autoFocus
@@ -1891,7 +2159,8 @@ export default function HomePage() {
                     <strong>{matchedTsdNom.name}</strong>{' '}
                     <span style={{ color: 'var(--mu)', fontSize: 12 }}>
                       ({matchedTsdNom.barcode || t.tsdNoBarcode} · {t.tsdStock}:{' '}
-                      {numFmt(stockMap[`${tsdWh}_${matchedTsdNom.id}`] || 0)} {matchedTsdNom.unit})
+                      {numFmt(stockMap[`${tsdWh}_${matchedTsdNom.id}`] || 0)}{' '}
+                      {localizeUnit(matchedTsdNom.unit)})
                     </span>
                   </div>
                   <button
@@ -1909,7 +2178,7 @@ export default function HomePage() {
                   <tr>
                     <th>#</th>
                     <th>{t.nomenclature}</th>
-                    <th>EAN-13</th>
+                    <th>{t.fields.barcode}</th>
                     <th className="n">{t.qty}</th>
                     <th className="n">{t.sumLabel}</th>
                     <th />
@@ -1998,7 +2267,7 @@ export default function HomePage() {
             <div className="dlg-h">
               <h2>
                 {modal.editId
-                  ? `${t.editDoc} ${modal.draft.num}`
+                  ? `${t.editDoc} ${localizeDocNum(modal.draft.num)}`
                   : `${t.newDoc} · ${viewTitle(modal.view)}`}
               </h2>
               <button type="button" className="btn sm" onClick={() => setModal(null)}>
@@ -2039,7 +2308,7 @@ export default function HomePage() {
                   >
                     {(S.wh || []).map((w) => (
                       <option key={w.id} value={w.id}>
-                        {w.name}
+                        {localizeWhName(w.name)}
                       </option>
                     ))}
                   </select>
@@ -2061,7 +2330,7 @@ export default function HomePage() {
                     >
                       {(S.cp || []).map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.name}
+                          {localizeCpName(c.name)}
                         </option>
                       ))}
                     </select>
@@ -2080,7 +2349,7 @@ export default function HomePage() {
                     >
                       {(S.wh || []).map((w) => (
                         <option key={w.id} value={w.id}>
-                          {w.name}
+                          {localizeWhName(w.name)}
                         </option>
                       ))}
                     </select>
@@ -2160,7 +2429,7 @@ export default function HomePage() {
                         >
                           {(S.nom || []).map((item) => (
                             <option key={item.id} value={item.id}>
-                              {item.name} ({item.unit})
+                              {item.name} ({localizeUnit(item.unit)})
                             </option>
                           ))}
                         </select>
